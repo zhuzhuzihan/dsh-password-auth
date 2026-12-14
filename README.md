@@ -35,6 +35,12 @@ dsh plugin --profile web add file:./dsh-password-auth-0.1.0.tgz
 systemctl restart dsh-web    # 或你启动 dsh web 的方式
 ```
 
+## 与授权页的关系
+
+默认（`standalone: false`）不替换 DSH 的授权页，而是**合并**：Host 第一次被访问时，插件向本机取一份它自己的授权页 markup 并缓存，之后每次把「账号密码」表单追加到同一张卡片里——所以用户看到的是一个页面，里面既有输 token / 扫码配对，也有账号密码。
+
+`standalone: true` 时退回插件自绘的独立登录页（同样使用 Host 的字体、圆角与 `light-dark()` 配色），适合 DSH 改版导致 markup 对不上时兜底。
+
 ## 设置页
 
 装好以后打开 **设置 → 密码登录**（设置页里的一段卡片），可以直接：
@@ -70,7 +76,7 @@ dsh-password-auth enable | disable          # 整体开关
 
 | 请求 | 结果 |
 |---|---|
-| `GET /` 无 cookie | 返回登录页（与 DSH 授权页同一套样式：`light-dark()` 跟随主题、同字体栈与圆角，按 `Accept-Language` 出中文或英文） |
+| `GET /` 无 cookie | **与 DSH 授权页同页**：取 Host 自己的授权 markup（token 输入 + 设备配对脚本），在卡片末尾追加「账号密码」表单；`Accept-Language` 决定表单文案 |
 | `POST /__dsh-password-auth/login` 正确密码 | `302 /` + `Set-Cookie: dsh_pw=…`（HttpOnly、SameSite=Lax、30 天） |
 | `POST …/login` 错误密码 | 401 + 中文错误；连续 5 次锁定 5 分钟（429） |
 | 带有效 cookie 的任意请求 | 以 **owner** 身份放行（provider 认领） |
