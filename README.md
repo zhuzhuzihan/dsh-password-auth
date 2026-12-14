@@ -70,7 +70,7 @@ dsh-password-auth enable | disable          # 整体开关
 
 | 请求 | 结果 |
 |---|---|
-| `GET /` 无 cookie | 返回登录页（我们自己渲染，不经过 DSH 授权页） |
+| `GET /` 无 cookie | 返回登录页（与 DSH 授权页同一套样式：`light-dark()` 跟随主题、同字体栈与圆角，按 `Accept-Language` 出中文或英文） |
 | `POST /__dsh-password-auth/login` 正确密码 | `302 /` + `Set-Cookie: dsh_pw=…`（HttpOnly、SameSite=Lax、30 天） |
 | `POST …/login` 错误密码 | 401 + 中文错误；连续 5 次锁定 5 分钟（429） |
 | 带有效 cookie 的任意请求 | 以 **owner** 身份放行（provider 认领） |
