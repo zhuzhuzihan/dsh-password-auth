@@ -35,6 +35,17 @@ dsh plugin --profile web add file:./dsh-password-auth-0.1.0.tgz
 systemctl restart dsh-web    # 或你启动 dsh web 的方式
 ```
 
+## 设置页
+
+装好以后打开 **设置 → 密码登录**（设置页里的一段卡片），可以直接：
+
+- 开关「启用密码登录」与「允许 Basic Auth」
+- 添加账号、给账号改密码、删除账号
+- 调整登录有效期、失败上限与锁定时长、登录页标题
+- 「全部下线」——bump epoch，让所有设备已签发的 cookie 立即失效
+
+改动即时生效（Host 端有 1 秒配置缓存），不需要重启。命令行与设置页读写同一份配置，两种方式可以混用。
+
 ## 账号管理
 
 ```sh
