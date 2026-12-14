@@ -2,7 +2,7 @@
 // Manage the accounts this plugin accepts. Kept out of the plugin itself so
 // `dsh web` never has to prompt for input during startup.
 import fs from "node:fs";
-import { hashPassword } from "../lib/auth.js";
+import { hashPassword, validatePassword } from "../lib/auth.js";
 import {
   addUser,
   configPath,
@@ -128,6 +128,8 @@ async function main() {
   if (op === "user" && sub === "add") {
     if (!name) throw new Error("需要用户名");
     const password = await passwordFor();
+    const problem = validatePassword(password, name);
+    if (problem) throw new Error(problem);
     const config = addUser({ username: name, passwordHash: hashPassword(password), home });
     process.stdout.write(`${JSON.stringify({ ok: true, username: name, users: config.users.length }, null, 2)}\n`);
     return;
@@ -141,6 +143,8 @@ async function main() {
       throw new Error(`没有这个用户：${username}`);
     }
     const password = await passwordFor();
+    const problem = validatePassword(password, username);
+    if (problem) throw new Error(problem);
     const config = addUser({ username, passwordHash: hashPassword(password), home });
     process.stdout.write(`${JSON.stringify({ ok: true, username, users: config.users.length }, null, 2)}\n`);
     return;

@@ -46,8 +46,10 @@ systemctl restart dsh-web    # 或你启动 dsh web 的方式
 装好以后打开 **设置 → 密码登录**（设置页里的一段卡片），可以直接：
 
 - 开关「启用密码登录」与「允许 Basic Auth」
-- 添加账号、给账号改密码、删除账号
+- 添加账号、给账号改密码、删除账号（改密码会让该账号的旧登录立刻失效）
 - 调整登录有效期、失败上限与锁定时长
+- **登录记录**：最近 20 条登录成功 / 密码错误 / 锁定 / 账号变更
+- 明文 HTTP 时显示安全提醒
 - 「全部下线」——bump epoch，让所有设备已签发的 cookie 立即失效
 
 改动即时生效（Host 端有 1 秒配置缓存），不需要重启。命令行与设置页读写同一份配置，两种方式可以混用。
@@ -87,6 +89,9 @@ dsh-password-auth enable | disable          # 整体开关
 ## 安全
 
 - 密码用 **scrypt**（N=32768, r=8, p=1）+ 16 字节盐存储，比对走 `timingSafeEqual`
+- 密码策略：≥8 位，不得等于/包含用户名、不得是常见弱口令或重复字符
+- 每个账号带 `version`：改密码自增，旧 cookie 立即失效
+- 登录审计写入 `$DSH_HOME/dsh-password-auth-audit.jsonl`（1 MB 轮转，0600）
 - cookie 只含 `{用户名, 过期时间, epoch, jti}`，HMAC-SHA256 签名；改一个字节即失效
 - 登录表单带绑定客户端地址的 CSRF token（30 分钟有效）
 - 登录页含 CSP：`default-src 'none'; style-src 'unsafe-inline'; form-action 'self'`

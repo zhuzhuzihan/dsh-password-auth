@@ -9,6 +9,7 @@ import {
   parseBasicAuth,
   readCookie,
   signCookie,
+  validatePassword,
   verifyCookie,
   verifyPassword,
 } from "../lib/auth.js";
@@ -98,4 +99,24 @@ test("limiter locks after the configured failures and clears on success", () => 
 
 test("html escaping covers the characters the login page interpolates", () => {
   assert.equal(escapeHtml(`<b>&"'`), "&lt;b&gt;&amp;&quot;&#39;");
+});
+
+test("password policy rejects short, weak, repeated and username-bearing secrets", () => {
+  assert.equal(validatePassword("Str0ng-Pass!", "zihan"), "");
+  assert.equal(validatePassword("short", "zihan"), "密码至少 8 位");
+  assert.equal(validatePassword("12345678", "zihan"), "密码过于常见，请换一个");
+  assert.equal(validatePassword("zihan1234", "zihan"), "密码不能包含用户名");
+  assert.equal(validatePassword("aaaaaaaa", "zihan"), "密码不能是重复字符");
+  assert.equal(validatePassword("zihan", "zihan"), "密码至少 8 位");
+  assert.equal(validatePassword("a".repeat(257), "zihan"), "密码过长");
+});
+
+test("cookies carry the account credential version", () => {
+  const secret = Buffer.from("e".repeat(64), "hex");
+  const now = 1_760_000_000_000;
+  const { value } = signCookie({ username: "zihan", secret, now, userVersion: 4 });
+  const back = verifyCookie(value, secret, now + 1);
+  assert.equal(back.uv, 4);
+  const legacy = signCookie({ username: "zihan", secret, now }).value;
+  assert.equal(verifyCookie(legacy, secret, now + 1).uv, 0, "old cookies default to version 0");
 });
