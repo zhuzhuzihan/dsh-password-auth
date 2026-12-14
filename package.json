@@ -1,6 +1,6 @@
 {
   "name": "dsh-password-auth",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "DSH 0.3+ 的账号密码登录：远程访问用用户名密码换取 owner 会话，不再依赖 launch token 或设备授权页。",
   "type": "module",
   "main": "lib/index.js",
@@ -35,7 +35,8 @@
       "platform": "web",
       "inject": [
         "@deepseek-ai/dsh-client-ui-slots",
-        "@deepseek-ai/dsh-client-ui-settings"
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-locale"
       ]
     }
   },
