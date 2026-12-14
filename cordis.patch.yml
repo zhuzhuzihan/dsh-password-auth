@@ -1,0 +1,8 @@
+# dsh-password-auth bundle patch.
+# The row name must match the package name so the profile resolves the module
+# from its own node_modules. Configuration lives in $DSH_HOME/dsh-password-auth.json
+# (managed by `dsh-password-auth user add|passwd|remove|status`), not in this file,
+# so `dsh plugin add` never rewrites credentials.
+- insert:
+    - id: dsh-password-auth
+      name: 'dsh-password-auth'

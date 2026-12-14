@@ -1,0 +1,42 @@
+{
+  "name": "dsh-password-auth",
+  "version": "0.1.0",
+  "description": "DSH 0.3+ 的账号密码登录：远程访问用用户名密码换取 owner 会话，不再依赖 launch token 或设备授权页。",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "dsh-password-auth": "bin/cli.js"
+  },
+  "files": [
+    "lib",
+    "bin",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.3.0-rc.1 <0.4.0-0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check": "node --check lib/index.js && node --check lib/auth.js && node --check lib/store.js && node --check bin/cli.js && npm test"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "auth",
+    "password",
+    "remote-access"
+  ],
+  "license": "MIT"
+}
