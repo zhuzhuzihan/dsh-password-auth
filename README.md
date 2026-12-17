@@ -80,6 +80,8 @@ dsh-password-auth enable | disable          # 整体开关
 | 请求 | 结果 |
 |---|---|
 | `GET /` 无 cookie | **与 DSH 授权页同页**：取 Host 自己的授权 markup（token 输入 + 设备配对脚本），在卡片末尾追加「账号密码」表单；`Accept-Language` 决定表单文案 |
+| `GET /?token=…`（launch token） | 交给 Host 自己兑换（不拦）；兑换成功后 Host 种下自己的浏览器 cookie |
+| 带 Host 已登录 cookie（token 链接 / 扫码配对） | 由 `connection.authentication` 里的其它 provider 放行，不再要求密码 |
 | `POST /__dsh-password-auth/login` 正确密码 | `302 /` + `Set-Cookie: dsh_pw=…`（HttpOnly、SameSite=Lax、30 天） |
 | `POST …/login` 错误密码 | 401 + 中文错误；连续 5 次锁定 5 分钟（429） |
 | 带有效 cookie 的任意请求 | 以 **owner** 身份放行（provider 认领） |
